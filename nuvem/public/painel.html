@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Telas">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icone.svg">
+<link rel="apple-touch-icon" href="/icone.svg">
+<title>Central</title>
+<style>
+:root{--bg:#0e1220;--card:#161b2e;--card2:#1d2440;--line:#28304f;--tx:#e9ebf5;--mut:#8f96b5;--ac:#4f6bff;--ok:#2ecc71;--warn:#ffb627;--bad:#ff5a4e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0b0f1c;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:8px 2px 9px;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--tx)}nav button.on svg{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:13px}
+.t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{background:var(--ac);border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--card2);border:1px solid var(--line)}
+.btn.bad{background:#3a1d24;color:#ff8b82;border:1px solid #5a2a32}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.full{width:100%;padding:13px}
+.ico{background:var(--card2);border:1px solid var(--line);border-radius:9px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.ico svg{width:17px;height:17px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:var(--card2);color:var(--mut);margin-right:4px}
+.tag.ok{background:#173a2a;color:#5fe39a}.tag.warn{background:#3d3115;color:#ffcf5c}.tag.bad{background:#3d1a1d;color:#ff8b82}.tag.ac{background:#1f2a5c;color:#9fb0ff}
+.thumb{width:64px;height:40px;border-radius:7px;background:#000 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;color:#aaa;overflow:hidden}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.stats b{display:block;font-size:20px}.stats span{font-size:11px;color:var(--mut)}
+h2{font-size:15px;margin:18px 2px 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+/* folha de edição */
+.sheet{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-size:17px}
+label.f{display:block;margin:10px 0 4px;font-size:13px;color:var(--mut)}
+input[type=text],input[type=number],input[type=password],input[type=date],input[type=time],input[type=tel],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:42px}
+input[type=color]{width:46px;height:38px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
+.seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:8px 4px;border-radius:8px;color:var(--mut);font-size:13px}
+.seg button.on{background:var(--card2);color:var(--tx);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--bg);border-radius:20px;padding:6px 11px;font-size:13px;color:var(--mut)}
+.chips button.on{background:#1f2a5c;border-color:var(--ac);color:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prev{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;margin-top:8px}
+.prev img,.prev video{width:100%;height:100%;object-fit:contain}
+.sw{position:relative;width:46px;height:28px;flex:none}.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--card2);border:1px solid var(--line);border-radius:20px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:2px;top:2px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ac)}.sw input:checked+span:before{transform:translateX(18px)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#fff;color:#111;padding:10px 16px;border-radius:10px;font-weight:600;z-index:40;opacity:0;transition:.3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1}
+.login{max-width:360px;margin:12vh auto;padding:20px}
+.login h1{font-size:22px}
+.bar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ac)}
+.prog{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:center;justify-content:center}
+.prog.on{display:flex}.prog div{background:var(--card);padding:18px 22px;border-radius:14px;min-width:240px;text-align:center}
+a{color:#9fb0ff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="sheet" id="sheet"><div class="box" id="sbox"></div></div>
+<div class="prog" id="prog"><div><div id="progt">Enviando…</div><div class="bar"><i id="progb" style="width:0"></i></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const I={
+  prog:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M10 8l4 2-4 2z" fill="currentColor"/><path d="M8 20h8"/></svg>',
+  telas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="13" height="9" rx="1.5"/><rect x="17" y="8" width="5" height="9" rx="1"/><path d="M6 18h5"/></svg>',
+  cli:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/></svg>',
+  fin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M6 9.5v.01M18 15.5v.01"/></svg>',
+  rel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1z"/></svg>',
+  sair:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>'
+};
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+let D=null, aba=localStorage.getItem('aba')||'prog', filtroTela='', mesFin=null, relPer='mes', relDe='', relAte='', REL=null;
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function brl(v){return (+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function fmtN(n){return (+n||0).toLocaleString('pt-BR')}
+function tempo(s){s=Math.round(s);if(s<60)return s+'s';const m=Math.floor(s/60),r=s%60;if(m<60)return m+'min'+(r?' '+r+'s':'');const h=Math.floor(m/60);return h+'h '+(m%60)+'min'}
+function dataBR(d){return d?d.slice(8,10)+'/'+d.slice(5,7):''}
+function nomeMes(m){return new Date(m+'-15T12:00:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}
+function mesAnt(m){let[a,b]=m.split('-').map(Number);b--;if(!b){b=12;a--}return a+'-'+String(b).padStart(2,'0')}
+function cli(id){return D.clientes.find(c=>c.id===id)}
+function tela(id){return D.telas.find(t=>t.id===id)}
+function quando(ms){if(!ms)return 'nunca conectou';const s=(D.agora-ms)/1000;if(s<90)return 'agora';if(s<3600)return 'há '+Math.round(s/60)+' min';if(s<86400)return 'há '+Math.round(s/3600)+' h';return 'há '+Math.round(s/86400)+' dias'}
+
+async function api(u,o={}){
+  const r=await fetch(u,{credentials:'same-origin',...o,headers:{'content-type':'application/json',...(o.headers||{})}});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){telaLogin(j.primeiro);throw new Error('login')}
+  if(!r.ok)throw new Error(j.erro||('Erro '+r.status));
+  return j}
+const post=(u,b)=>api(u,{method:'POST',body:JSON.stringify(b)});
+
+/* ---------- login ---------- */
+function telaLogin(primeiro){
+  $('nav')?.remove();
+  app.innerHTML=`<div class="login"><h1>${primeiro?'Criar a senha da central':'Entrar na central'}</h1>
+  <p class="mut">${primeiro?'É o primeiro acesso. A senha que você criar agora vai ser pedida em qualquer celular que abrir este painel.':'Digite a senha da central.'}</p>
+  ${primeiro?'<label class="f">Nome da sua rede de telas</label><input type="text" id="lnome" placeholder="Ex.: Farol Mídia">':''}
+  <label class="f">Senha${primeiro?' (pelo menos 6 caracteres)':''}</label><input type="password" id="lsenha" autocomplete="${primeiro?'new-password':'current-password'}">
+  <div style="height:14px"></div><button class="btn full" id="lok">${primeiro?'Criar e entrar':'Entrar'}</button><p class="mut" id="lerr" style="color:var(--bad)"></p></div>`;
+  const go=async()=>{try{await api('/api/login',{method:'POST',body:JSON.stringify({senha:$('#lsenha').value,nome:$('#lnome')?.value})});carregar()}catch(e){if(e.message!=='login')$('#lerr').textContent=e.message}};
+  $('#lok').onclick=go;$('#lsenha').onkeydown=e=>{if(e.key==='Enter')go()};$('#lsenha').focus()}
+
+async function carregar(){try{D=await api('/api/tudo');if(!mesFin)mesFin=D.mes;desenhar()}catch(e){if(e.message!=='login')app.innerHTML='<div class="empty">Não foi possível carregar.<br>'+esc(e.message)+'<br><br><button class="btn" onclick="carregar()">Tentar de novo</button></div>'}}
+
+/* ---------- estrutura ---------- */
+function desenhar(){
+  document.title=D.nome;
+  if(!$('nav')){const n=document.createElement('nav');n.innerHTML=[['prog','Programação'],['telas','Telas'],['cli','Clientes'],['fin','Financeiro'],['rel','Relatórios']].map(([k,t])=>`<button data-a="${k}">${I[k]}${t}</button>`).join('');document.body.appendChild(n);
+    n.onclick=e=>{const b=e.target.closest('button');if(b){aba=b.dataset.a;localStorage.setItem('aba',aba);desenhar();scrollTo(0,0)}}}
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.a===aba));
+  const tit={prog:'Programação',telas:'Telas',cli:'Clientes',fin:'Financeiro',rel:'Relatórios'}[aba];
+  app.innerHTML=`<header><h1>${esc(tit)} <span class="mut" style="font-weight:400">· ${esc(D.nome)}</span></h1><span class="ico" id="bsair" title="Sair">${I.sair}</span></header><main id="m"></main>`;
+  $('#bsair').onclick=async()=>{if(confirm('Sair deste celular?')){await post('/api/sair',{});location.reload()}};
+  ({prog:abaProg,telas:abaTelas,cli:abaCli,fin:abaFin,rel:abaRel})[aba]($('#m'))}
+
+/* ---------- programação ---------- */
+function statusPeca(p){
+  if(!p.ativo)return['Pausada',''];
+  const c=p.cliente_id&&cli(p.cliente_id);if(c&&!c.ativo)return['Cliente pausado',''];
+  if(p.fim&&p.fim<D.hoje)return['Terminou','bad'];
+  if(p.inicio&&p.inicio>D.hoje)return['Começa '+dataBR(p.inicio),'warn'];
+  return['No ar','ok']}
+function noAr(p){return statusPeca(p)[1]==='ok'}
+function durP(p,t){const it=p.item||{};return Math.max(1,+it.dur||(t&&t.config&&+t.config.dur)||10)}
+function telasTxt(p){return p.telas==='todas'||!Array.isArray(p.telas)?'Todas as telas':p.telas.map(x=>tela(x)?.nome||'?').join(', ')||'Nenhuma tela'}
+function passaEm(p,tid){return p.telas==='todas'||(Array.isArray(p.telas)&&p.telas.includes(tid))}
+function thumb(p){const it=p.item||{};
+  if(it.kind==='texto')return`<div class="thumb" style="background:${esc(it.bg||'#000')};color:${esc(it.color||'#fff')};font-weight:800;font-size:9px;padding:2px;text-align:center">${esc((it.text||'').slice(0,18))}</div>`;
+  if(it.kind==='video')return`<div class="thumb"><video src="/api/midia/${it.asset}#t=0.5" muted preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></div>`;
+  return`<div class="thumb" style="background-image:url('/api/midia/${it.asset}')"></div>`}
+
+function abaProg(m){
+  const ps=D.pecas.filter(p=>!filtroTela||passaEm(p,filtroTela));
+  const ar=ps.filter(noAr),t=filtroTela?tela(filtroTela):null;
+  const ciclo=ar.reduce((a,p)=>a+durP(p,t),0);
+  const porHora=ciclo?Math.floor(3600/ciclo):0;
+  m.innerHTML=`
+  ${D.telas.length>1?`<select id="ftela" style="margin-bottom:10px"><option value="">Todas as telas</option>${D.telas.map(x=>`<option value="${x.id}" ${x.id===filtroTela?'selected':''}>Só o que passa em: ${esc(x.nome)}</option>`).join('')}</select>`:''}
+  <div class="stats"><div><b>${ar.length}</b><span>no ar</span></div><div><b>${ciclo?tempo(ciclo):'—'}</b><span>uma volta completa</span></div><div><b>${porHora||'—'}</b><span>vezes por hora cada</span></div></div>
+  <button class="btn full" id="nova">+ Nova peça</button>
+  <div style="height:10px"></div>
+  ${ps.length?ps.map((p,i)=>{const[s,c]=statusPeca(p),cl=p.cliente_id&&cli(p.cliente_id);return`
+    <div class="card row" data-id="${p.id}">
+      ${thumb(p)}
+      <div class="grow"><div class="t">${esc(p.titulo||'Sem título')}</div>
+        <div class="mut">${cl?esc(cl.nome):'Conteúdo próprio'} · ${p.item.untilEnd?'vídeo inteiro':durP(p,t)+'s'}</div>
+        <div style="margin-top:3px"><span class="tag ${c}">${s}</span><span class="tag">${esc(telasTxt(p))}</span>${p.fim?`<span class="tag">até ${dataBR(p.fim)}</span>`:''}</div></div>
+      <div style="display:flex;flex-direction:column;gap:4px">${filtroTela?'':`<span class="ico" data-mv="-1">${I.up}</span><span class="ico" data-mv="1">${I.down}</span>`}</div>
+      <span class="ico" data-ed>${I.edit}</span>
+    </div>`}).join(''):'<div class="empty">Nenhuma peça ainda.<br>Toque em <b>+ Nova peça</b> para colocar a primeira foto ou vídeo.</div>'}
+  ${D.telas.length?'':'<div class="card mut">Dica: cadastre uma tela na aba <b>Telas</b> para começar a passar.</div>'}`;
+  $('#ftela')&&($('#ftela').onchange=e=>{filtroTela=e.target.value;abaProg(m)});
+  $('#nova').onclick=()=>editarPeca(null);
+  m.onclick=async e=>{const card=e.target.closest('[data-id]');if(!card)return;const id=card.dataset.id;
+    const mv=e.target.closest('[data-mv]');
+    if(mv){const ids=D.pecas.map(p=>p.id),i=ids.indexOf(id),j=i+(+mv.dataset.mv);if(j<0||j>=ids.length)return;[ids[i],ids[j]]=[ids[j],ids[i]];
+      D.pecas=ids.map(x=>D.pecas.find(p=>p.id===x));abaProg(m);await post('/api/salvar',{tipo:'ordem',obj:{ids}});return}
+    if(e.target.closest('[data-ed]')||e.target.closest('.grow')||e.target.closest('.thumb'))editarPeca(D.pecas.find(p=>p.id===id))}}
+
+function abrir(h){$('#sbox').innerHTML=h;$('#sheet').classList.add('on');$('#sbox').scrollTop=0}
+function fechar(){$('#sheet').classList.remove('on');$('#sbox').innerHTML=''}
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')fechar()};
+function seg(id,ops,val){return`<div class="seg" id="${id}">${ops.map(([v,t])=>`<button type="button" data-v="${esc(v)}" class="${String(v)===String(val)?'on':''}">${t}</button>`).join('')}</div>`}
+function segVal(id){return $('#'+id+' .on')?.dataset.v}
+function segBind(id,cb){$('#'+id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#'+id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));cb&&cb(b.dataset.v)}}
+function sw(id,on,txt){return`<label class="row" style="margin-top:12px"><span class="grow">${txt}</span><span class="sw"><input type="checkbox" id="${id}" ${on?'checked':''}><span></span></span></label>`}
+
+function editarPeca(p){
+  const novo=!p;p=p?JSON.parse(JSON.stringify(p)):{titulo:'',cliente_id:'',item:{kind:'imagem',fit:'blur'},telas:'todas',inicio:'',fim:'',ativo:1};
+  const it=p.item;let arquivo=null,kindSel=it.kind==='texto'?'texto':'midia';
+  let telasSel=p.telas==='todas'?'todas':(p.telas||[]).slice();
+  abrir(`<h3>${novo?'Nova peça':'Editar peça'}</h3>
+  ${seg('pk',[['midia','Foto ou vídeo'],['texto','Só texto']],kindSel)}
+  <div id="pmid">
+    <label class="f">Arquivo</label><input type="file" id="pfile" accept="image/*,video/*">
+    <div class="prev" id="pprev">${it.asset?(it.kind==='video'?`<video src="/api/midia/${it.asset}" muted autoplay loop playsinline></video>`:`<img src="/api/midia/${it.asset}">`):'<span class="mut">Escolha uma foto ou vídeo</span>'}</div>
+  </div>
+  <div id="ptxt">
+    <label class="f">Texto principal</label><input type="text" id="ptext" value="${esc(it.text||'')}">
+    <label class="f">Texto menor (opcional)</label><input type="text" id="psub" value="${esc(it.sub||'')}">
+    <div class="row" style="margin-top:10px"><span class="mut grow">Cor do texto</span><input type="color" id="pcol" value="${esc(it.color||'#ffffff')}"><span class="mut grow" style="text-align:right">Fundo</span><input type="color" id="pbg" value="${esc(it.bg||'#0e1220')}"></div>
+  </div>
+  <label class="f">Título (só para você identificar)</label><input type="text" id="ptit" value="${esc(p.titulo)}" placeholder="Ex.: Pizzaria do João — promoção">
+  <label class="f">Cliente</label><select id="pcli"><option value="">Conteúdo próprio (não é anúncio)</option>${D.clientes.map(c=>`<option value="${c.id}" ${c.id===p.cliente_id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select>
+  <div class="two"><div><label class="f">Tempo na tela (segundos)</label><input type="number" id="pdur" min="1" value="${esc(it.dur||'')}" placeholder="padrão da tela"></div>
+  <div id="pvidw"><label class="f">Vídeo</label>${seg('pvid',[['0','Usar o tempo'],['1','Inteiro']],it.untilEnd?'1':'0')}</div></div>
+  <label class="f">Como encaixar na tela</label>${seg('pfit',[['blur','Ajustar'],['cover','Preencher'],['contain','Inteira']],it.fit||'blur')}
+  <div class="mut" style="margin-top:4px">Ajustar: preenche a tela quando o formato é parecido; se for muito diferente, mostra inteira com fundo desfocado.</div>
+  <label class="f">Posição</label>${seg('por',[['','Igual à tela'],['0','Deitada'],['90','Em pé']],it.orient==null?'':it.orient)}
+  <label class="f">Em quais telas</label><div class="chips" id="ptelas"><button type="button" data-t="todas">Todas</button>${D.telas.map(t=>`<button type="button" data-t="${t.id}">${esc(t.nome)}</button>`).join('')}</div>
+  <div class="two"><div><label class="f">Começa em</label><input type="date" id="pini" value="${esc(p.inicio||'')}"></div><div><label class="f">Termina em</label><input type="date" id="pfim" value="${esc(p.fim||'')}"></div></div>
+  <label class="f">Dias da semana</label><div class="chips" id="pdias">${DIAS.map((d,i)=>`<button type="button" data-d="${i}" class="${!it.days||!it.days.length||it.days.includes(i)?'on':''}">${d}</button>`).join('')}</div>
+  <div class="two"><div><label class="f">Das (horário)</label><input type="time" id="pde" value="${esc(it.from||'')}"></div><div><label class="f">Até</label><input type="time" id="pate" value="${esc(it.to||'')}"></div></div>
+  ${sw('pat',p.ativo,'Ativa (passando nas telas)')}
+  <div style="height:16px"></div><button class="btn full" id="psal">Salvar</button>
+  <div class="row" style="margin-top:10px"><button class="btn sec grow" id="pcan">Cancelar</button>${novo?'':'<button class="btn bad" id="papa">Apagar</button>'}</div>`);
+  const mostra=()=>{$('#pmid').style.display=kindSel==='midia'?'':'none';$('#ptxt').style.display=kindSel==='texto'?'':'none';
+    $('#pvidw').style.visibility=(kindSel==='midia'&&((arquivo&&arquivo.type.startsWith('video'))||(!arquivo&&it.kind==='video')))?'visible':'hidden'};
+  const pintaTelas=()=>$('#ptelas').querySelectorAll('button').forEach(b=>b.classList.toggle('on',telasSel==='todas'?b.dataset.t==='todas':telasSel.includes(b.dataset.t)));
+  segBind('pk',v=>{kindSel=v;mostra()});['pvid','pfit','por'].forEach(x=>segBind(x));mostra();pintaTelas();
+  $('#ptelas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+    if(t==='todas')telasSel='todas';else{if(telasSel==='todas')telasSel=[];const i=telasSel.indexOf(t);i<0?telasSel.push(t):telasSel.splice(i,1);if(!telasSel.length)telasSel='todas'}pintaTelas()};
+  $('#pdias').onclick=e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')};
+  $('#pfile').onchange=e=>{arquivo=e.target.files[0];if(!arquivo)return;const u=URL.createObjectURL(arquivo);
+    $('#pprev').innerHTML=arquivo.type.startsWith('video')?`<video src="${u}" muted autoplay loop playsinline></video>`:`<img src="${u}">`;
+    if(!$('#ptit').value)$('#ptit').value=arquivo.name.replace(/\.[^.]+$/,'');mostra()};
+  $('#pcan').onclick=fechar;
+  $('#papa')&&($('#papa').onclick=async()=>{if(!confirm('Apagar esta peça?'))return;await post('/api/apagar',{tipo:'peca',id:p.id});fechar();toast('Peça apagada');carregar()});
+  $('#psal').onclick=async()=>{
+    try{
+      const n={};
+      if(kindSel==='texto'){n.kind='texto';n.text=$('#ptext').value.trim();n.sub=$('#psub').value.trim();n.color=$('#pcol').value;n.bg=$('#pbg').value;
+        if(!n.text)return toast('Escreva o texto')}
+      else{
+        if(arquivo){const up=await enviarArquivo(arquivo);n.asset=up.id;n.kind=arquivo.type.startsWith('video')?'video':'imagem'}
+        else if(it.asset&&it.kind!=='texto'){n.asset=it.asset;n.kind=it.kind}
+        else return toast('Escolha uma foto ou vídeo');
+        n.fit=segVal('pfit');if(n.kind==='video'&&segVal('pvid')==='1')n.untilEnd=true}
+      const d=+$('#pdur').value;if(d>0)n.dur=d;
+      const o=segVal('por');if(o!=='')n.orient=+o;
+      const ds=[...$('#pdias').querySelectorAll('.on')].map(b=>+b.dataset.d);if(ds.length&&ds.length<7)n.days=ds;
+      if(!ds.length)return toast('Escolha pelo menos um dia');
+      const de=$('#pde').value,ate=$('#pate').value;if(de&&ate){n.from=de;n.to=ate}else if(de||ate)return toast('Preencha os dois horários, ou deixe os dois vazios');
+      if($('#pini').value&&$('#pfim').value&&$('#pfim').value<$('#pini').value)return toast('A data de término é antes do começo');
+      await post('/api/salvar',{tipo:'peca',obj:{id:p.id,titulo:$('#ptit').value.trim(),cliente_id:$('#pcli').value||null,item:n,telas:telasSel,inicio:$('#pini').value,fim:$('#pfim').value,ativo:$('#pat').checked}});
+      fechar();toast('Salvo. As telas atualizam em até 1 minuto.');carregar()
+    }catch(e){$('#prog').classList.remove('on');if(e.message!=='login')toast(e.message)}}}
+
+/* fotos grandes são reduzidas para no máximo 1920 px antes de enviar (fica leve e com boa qualidade na TV) */
+async function reduzir(f){
+  if(!f.type.startsWith('image/')||f.type==='image/gif')return f;
+  const img=await new Promise((ok,er)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=er;i.src=URL.createObjectURL(f)});
+  const L=1920,s=Math.min(1,L/Math.max(img.naturalWidth,img.naturalHeight));
+  if(s===1&&f.size<1.5e6)return f;
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));return b&&b.size<f.size?new File([b],f.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):f}
+async function enviarArquivo(f){
+  f=await reduzir(f);
+  if(f.size>25*1024*1024)throw new Error('Vídeo maior que 25 MB. Diminua a qualidade ou o tamanho e tente de novo.');
+  $('#prog').classList.add('on');$('#progt').textContent='Enviando '+(f.size/1048576).toFixed(1).replace('.',',')+' MB…';$('#progb').style.width='0';
+  return new Promise((ok,er)=>{const x=new XMLHttpRequest();x.open('POST','/api/midia');x.setRequestHeader('content-type',f.type||'application/octet-stream');x.setRequestHeader('x-nome',encodeURIComponent(f.name));
+    x.upload.onprogress=e=>{if(e.lengthComputable)$('#progb').style.width=(e.loaded/e.total*100)+'%'};
+    x.onload=()=>{$('#prog').classList.remove('on');let j={};try{j=JSON.parse(x.responseText)}catch(e){}x.status===200?ok(j):er(new Error(j.erro||'Falha ao enviar ('+x.status+')'))};
+    x.onerror=()=>{$('#prog').classList.remove('on');er(new Error('Falha na internet ao enviar'))};x.send(f)})}
+
+/* ---------- telas ---------- */
+function abaTelas(m){
+  const on=D.telas.filter(t=>t.online).length;
+  m.innerHTML=`
+  <div class="stats"><div><b style="color:var(--ok)">${on}</b><span>no ar</span></div><div><b style="color:${D.telas.length-on?'var(--bad)':'inherit'}">${D.telas.length-on}</b><span>fora do ar</span></div><div><b>${D.telas.length}</b><span>telas</span></div></div>
+  ${D.pendentes.map(p=>`<div class="card row" style="border-color:var(--warn)"><div class="grow"><div class="t">TV esperando cadastro</div><div class="mut">Código <b style="color:var(--tx);letter-spacing:.1em">${esc(p.codigo)}</b>${p.aparelho?' · '+esc(p.aparelho):''}</div></div><button class="btn sm" data-cad="${esc(p.codigo)}">Cadastrar</button></div>`).join('')}
+  <button class="btn full" id="ntela">+ Adicionar tela</button><div style="height:10px"></div>
+  ${D.telas.map(t=>`<div class="card" data-id="${t.id}"><div class="row"><span class="dot" style="background:${t.online?'var(--ok)':'var(--bad)'}"></span>
+    <div class="grow"><div class="t">${esc(t.nome)}</div><div class="mut">${t.local?esc(t.local)+' · ':''}${t.online?'No ar':'Fora do ar · visto '+quando(t.visto)}</div></div>
+    <span class="ico" data-lk title="Link para navegador da TV">${I.link}</span><span class="ico" data-ed>${I.edit}</span></div>
+    <div class="mut" style="margin-top:6px">${D.pecas.filter(p=>noAr(p)&&passaEm(p,t.id)).length} peças no ar${t.aparelho?' · '+esc(t.aparelho):''}${t.versao_app?' · app '+esc(t.versao_app):''}</div></div>`).join('')||'<div class="empty">Nenhuma tela ainda.<br>Ligue a TV Box com o app instalado: vai aparecer um código de 6 números. Toque em <b>+ Adicionar tela</b> e digite esse código.</div>'}`;
+  $('#ntela').onclick=()=>novaTela('');
+  m.onclick=e=>{const c=e.target.closest('[data-cad]');if(c)return novaTela(c.dataset.cad);
+    const card=e.target.closest('[data-id]');if(!card)return;const t=tela(card.dataset.id);
+    if(e.target.closest('[data-lk]'))return linkTela(t);
+    editarTela(t)}}
+function novaTela(cod){
+  abrir(`<h3>Adicionar tela</h3>
+  <label class="f">Código que aparece na TV Box</label><input type="tel" id="tcod" inputmode="numeric" maxlength="6" value="${esc(cod)}" placeholder="6 números" style="font-size:22px;letter-spacing:.2em;text-align:center">
+  <div class="mut" style="margin-top:4px">Sem TV Box? Deixe vazio: depois você recebe um link para abrir no navegador da própria TV.</div>
+  <label class="f">Nome da tela</label><input type="text" id="tnome" placeholder="Ex.: Padaria Central — balcão">
+  <label class="f">Endereço ou bairro (opcional)</label><input type="text" id="tloc" placeholder="Ex.: Centro">
+  <div style="height:16px"></div><button class="btn full" id="tsal">Adicionar</button><button class="btn sec full" style="margin-top:8px" id="tcan">Cancelar</button>`);
+  $('#tcan').onclick=fechar;
+  $('#tsal').onclick=async()=>{const c=$('#tcod').value.replace(/\D/g,'');if(c&&c.length!==6)return toast('O código tem 6 números');
+    try{const r=await post('/api/salvar',{tipo:'tela',obj:{codigo:c||null,nome:$('#tnome').value.trim()||'Tela',local:$('#tloc').value.trim()}});
+      fechar();toast(c?'Pronto! A TV Box começa a passar em alguns segundos.':'Tela criada');await carregar();if(!c)linkTela(tela(r.id))}catch(e){toast(e.message)}}}
+function linkTela(t){const u=location.origin+'/tv?k='+t.token;
+  abrir(`<h3>Abrir no navegador da TV</h3><p class="mut">Para TVs sem TV Box (LG, Samsung e outras com navegador). Abra este endereço no navegador da TV e deixe em tela cheia. Se a internet cair, a tela continua com o que já tinha baixado.</p>
+  <input type="text" readonly value="${esc(u)}" id="lku" onclick="this.select()"><div style="height:10px"></div>
+  <button class="btn full" id="lkc">Copiar link</button><button class="btn sec full" style="margin-top:8px" onclick="fechar()">Fechar</button>
+  <p class="mut" style="margin-top:14px">Com TV Box o resultado é melhor: abre sozinha ao ligar e guarda tudo no aparelho.</p>`);
+  $('#lkc').onclick=async()=>{try{await navigator.clipboard.writeText(u);toast('Link copiado')}catch(e){$('#lku').select();toast('Selecione e copie')}}}
+function editarTela(t){const c=t.config||{};
+  abrir(`<h3>${esc(t.nome)}</h3>
+  <label class="f">Nome</label><input type="text" id="enome" value="${esc(t.nome)}">
+  <label class="f">Endereço ou bairro</label><input type="text" id="eloc" value="${esc(t.local||'')}">
+  <label class="f">Tempo padrão de cada peça (segundos)</label><input type="number" id="edur" min="1" value="${esc(c.dur||10)}">
+  <label class="f">Posição da TV</label>${seg('eor',[['0','Deitada'],['90','Em pé'],['270','Em pé (invertida)']],c.orient||0)}
+  <label class="f">Troca entre peças</label>${seg('etr',[['fade','Suave'],['slide','Deslizar'],['none','Direto']],c.trans||'fade')}
+  ${sw('eclk',c.clock,'Mostrar a hora no canto')}
+  <div style="height:16px"></div><button class="btn full" id="esal">Salvar</button>
+  <div class="row" style="margin-top:10px"><button class="btn sec grow" id="ecan">Cancelar</button><button class="btn bad" id="eapa">Remover tela</button></div>`);
+  ['eor','etr'].forEach(x=>segBind(x));$('#ecan').onclick=fechar;
+  $('#eapa').onclick=async()=>{if(!confirm('Remover a tela "'+t.nome+'"? A TV Box volta a mostrar um código.'))return;await post('/api/apagar',{tipo:'tela',id:t.id});fechar();carregar()};
+  $('#esal').onclick=async()=>{await post('/api/salvar',{tipo:'tela',obj:{id:t.id,nome:$('#enome').value.trim()||'Tela',local:$('#eloc').value.trim(),
+    config:{dur:Math.max(1,+$('#edur').value||10),orient:+segVal('eor'),trans:segVal('etr'),transMs:700,clock:$('#eclk').checked}}});fechar();toast('Salvo');carregar()}}
+
+/* ---------- clientes ---------- */
+function pago(c,mes){return D.pagamentos.find(p=>p.cliente_id===c.id&&p.mes===mes)}
+function situacao(c,mes){if(pago(c,mes))return['Pago','ok'];if(!c.valor)return['Sem valor',''];
+  if(mes<D.mes||(mes===D.mes&&+D.hoje.slice(8)>c.dia_venc))return['Atrasado','bad'];return['Vence dia '+c.dia_venc,'warn']}
+function linkRel(c,mes){return location.origin+'/r/'+c.rel_token+(mes?'?mes='+mes:'')}
+function zap(c,txt){const n=String(c.contato||'').replace(/\D/g,'');return 'https://wa.me/'+(n.length<=11?'55':'')+n+'?text='+encodeURIComponent(txt)}
+function abaCli(m){
+  m.innerHTML=`<button class="btn full" id="ncli">+ Novo cliente</button><div style="height:10px"></div>
+  ${D.clientes.map(c=>{const[s,k]=situacao(c,D.mes),np=D.pecas.filter(p=>p.cliente_id===c.id&&noAr(p)).length;return`
+  <div class="card" data-id="${c.id}"><div class="row"><div class="grow"><div class="t">${esc(c.nome)}</div>
+    <div class="mut">${c.valor?brl(c.valor)+'/mês':'Sem valor'} · ${np} peça${np===1?'':'s'} no ar</div>
+    <div style="margin-top:3px">${c.ativo?`<span class="tag ${k}">${s}</span>`:'<span class="tag">Pausado</span>'}</div></div>
+    <span class="ico" data-rl title="Relatório">${I.rel}</span>${c.contato?`<a class="ico" data-wa href="${zap(c,'Olá! Segue o relatório das exibições do seu anúncio: '+linkRel(c))}" target="_blank" title="WhatsApp">${I.wa}</a>`:''}<span class="ico" data-ed>${I.edit}</span></div></div>`}).join('')||'<div class="empty">Nenhum cliente ainda.</div>'}`;
+  $('#ncli').onclick=()=>editarCli(null);
+  m.onclick=e=>{if(e.target.closest('[data-wa]'))return;const card=e.target.closest('[data-id]');if(!card)return;const c=cli(card.dataset.id);
+    if(e.target.closest('[data-rl]'))return window.open(linkRel(c),'_blank');editarCli(c)}}
+function editarCli(c){const novo=!c;c=c||{nome:'',contato:'',valor:'',dia_venc:10,ativo:1,obs:''};
+  abrir(`<h3>${novo?'Novo cliente':esc(c.nome)}</h3>
+  <label class="f">Nome do cliente</label><input type="text" id="cnome" value="${esc(c.nome)}">
+  <label class="f">WhatsApp</label><input type="tel" id="ccont" value="${esc(c.contato||'')}" placeholder="(85) 99999-9999">
+  <div class="two"><div><label class="f">Valor por mês (R$)</label><input type="number" id="cval" min="0" step="0.01" value="${esc(c.valor||'')}"></div>
+  <div><label class="f">Vence todo dia</label><input type="number" id="cdia" min="1" max="31" value="${esc(c.dia_venc||10)}"></div></div>
+  <label class="f">Observações</label><textarea id="cobs" rows="2">${esc(c.obs||'')}</textarea>
+  ${sw('cat',c.ativo,'Ativo (desligue para pausar todos os anúncios dele)')}
+  ${novo?'':`<label class="f">Link do relatório (para o cliente)</label><input type="text" readonly value="${esc(linkRel(c))}" onclick="this.select()">`}
+  <div style="height:16px"></div><button class="btn full" id="csal">Salvar</button>
+  <div class="row" style="margin-top:10px"><button class="btn sec grow" id="ccan">Cancelar</button>${novo?'':'<button class="btn bad" id="capa">Apagar</button>'}</div>`);
+  $('#ccan').onclick=fechar;
+  $('#capa')&&($('#capa').onclick=async()=>{if(!confirm('Apagar o cliente "'+c.nome+'"? As peças dele ficam pausadas como conteúdo próprio.'))return;await post('/api/apagar',{tipo:'cliente',id:c.id});fechar();carregar()});
+  $('#csal').onclick=async()=>{if(!$('#cnome').value.trim())return toast('Escreva o nome');
+    await post('/api/salvar',{tipo:'cliente',obj:{id:c.id,nome:$('#cnome').value.trim(),contato:$('#ccont').value.trim(),valor:+$('#cval').value||0,dia_venc:+$('#cdia').value||10,obs:$('#cobs').value,ativo:$('#cat').checked}});
+    fechar();toast('Salvo');carregar()}}
+
+/* ---------- financeiro ---------- */
+function abaFin(m){
+  const meses=[D.mes,mesAnt(D.mes),mesAnt(mesAnt(D.mes))];
+  const cs=D.clientes.filter(c=>c.valor>0&&(c.ativo||pago(c,mesFin)));
+  const prev=cs.reduce((a,c)=>a+(+c.valor||0),0),rec=cs.reduce((a,c)=>a+(pago(c,mesFin)?+pago(c,mesFin).valor:0),0);
+  const atr=cs.filter(c=>situacao(c,mesFin)[1]==='bad');
+  m.innerHTML=`${seg('fmes',meses.map(x=>[x,nomeMes(x).replace(/ de \d+$/,'')]),mesFin)}<div style="height:12px"></div>
+  <div class="stats"><div><b>${brl(prev)}</b><span>previsto</span></div><div><b style="color:var(--ok)">${brl(rec)}</b><span>recebido</span></div><div><b style="color:${prev-rec>0?'var(--warn)':'inherit'}">${brl(Math.max(0,prev-rec))}</b><span>falta receber</span></div></div>
+  ${atr.length?`<div class="card" style="border-color:var(--bad)"><b>${atr.length} em atraso:</b> <span class="mut">${atr.map(c=>esc(c.nome)).join(', ')}</span></div>`:''}
+  ${cs.map(c=>{const[s,k]=situacao(c,mesFin),pg=pago(c,mesFin);return`<div class="card row" data-id="${c.id}"><div class="grow"><div class="t">${esc(c.nome)}</div><div class="mut">${brl(pg?pg.valor:c.valor)} · <span class="tag ${k}">${s}</span></div></div>
+    ${!pg&&c.contato&&k==='bad'?`<a class="ico" data-wa target="_blank" href="${zap(c,'Olá, '+c.nome+'! Passando para lembrar da mensalidade do anúncio de '+nomeMes(mesFin)+', no valor de '+brl(c.valor)+'. Obrigado!')}" title="Lembrar pelo WhatsApp">${I.wa}</a>`:''}
+    <span class="sw"><input type="checkbox" data-pg ${pg?'checked':''}><span></span></span></div>`}).join('')||'<div class="empty">Nenhum cliente com valor mensal.<br>Cadastre na aba Clientes.</div>'}`;
+  segBind('fmes',v=>{mesFin=v;abaFin(m)});
+  m.onchange=async e=>{if(!e.target.matches('[data-pg]'))return;const c=cli(e.target.closest('[data-id]').dataset.id);
+    await post('/api/pagamento',{cliente_id:c.id,mes:mesFin,pago:e.target.checked,valor:c.valor});
+    D.pagamentos=D.pagamentos.filter(p=>!(p.cliente_id===c.id&&p.mes===mesFin));if(e.target.checked)D.pagamentos.push({cliente_id:c.id,mes:mesFin,valor:c.valor});
+    toast(e.target.checked?'Marcado como pago':'Desmarcado');abaFin(m)}}
+
+/* ---------- relatórios ---------- */
+function periodo(){const h=D.hoje;
+  if(relPer==='mes')return[D.mes+'-01',h];
+  if(relPer==='ant'){const a=mesAnt(D.mes),u=new Date(+a.slice(0,4),+a.slice(5),0).getDate();return[a+'-01',a+'-'+String(u).padStart(2,'0')]}
+  if(relPer==='7'){const d=new Date(h+'T12:00:00');d.setDate(d.getDate()-6);return[d.toISOString().slice(0,10),h]}
+  return[relDe||D.mes+'-01',relAte||h]}
+async function abaRel(m){
+  const[de,ate]=periodo();
+  m.innerHTML=`${seg('rper',[['mes','Este mês'],['ant','Mês passado'],['7','7 dias'],['x','Escolher']],relPer)}
+  <div class="two" id="rx" style="display:${relPer==='x'?'grid':'none'}"><div><label class="f">De</label><input type="date" id="rde" value="${de}"></div><div><label class="f">Até</label><input type="date" id="rate" value="${ate}"></div></div>
+  <div id="rbody"><div class="empty">Carregando…</div></div>`;
+  segBind('rper',v=>{relPer=v;abaRel(m)});
+  if($('#rde')){$('#rde').onchange=$('#rate').onchange=()=>{relDe=$('#rde').value;relAte=$('#rate').value;abaRel(m)}}
+  try{REL=await api('/api/relatorio?de='+de+'&ate='+ate)}catch(e){return}
+  const L=REL.linhas,peca=id=>D.pecas.find(p=>p.id===id);
+  const tot=L.reduce((a,l)=>a+l.qtd,0),seg_=L.reduce((a,l)=>a+(l.seg||0),0);
+  const porCli={};L.forEach(l=>{const p=peca(l.peca_id),k=p?p.cliente_id||'':'?';(porCli[k]=porCli[k]||{q:0,s:0,t:{}});porCli[k].q+=l.qtd;porCli[k].s+=l.seg||0;porCli[k].t[l.tela_id]=(porCli[k].t[l.tela_id]||0)+l.qtd});
+  const porTela={};L.forEach(l=>porTela[l.tela_id]=(porTela[l.tela_id]||0)+l.qtd);
+  const mesRel=de.slice(0,7);
+  $('#rbody').innerHTML=`<div style="height:12px"></div><div class="stats"><div><b>${fmtN(tot)}</b><span>exibições</span></div><div><b>${tempo(seg_)}</b><span>tempo no ar</span></div><div><b>${Object.keys(porTela).length}</b><span>telas</span></div></div>
+  <h2>Por cliente</h2>
+  ${Object.entries(porCli).sort((a,b)=>b[1].q-a[1].q).map(([k,v])=>{const c=cli(k);return`<div class="card"><div class="row"><div class="grow"><div class="t">${c?esc(c.nome):k==='?'?'Peças apagadas':'Conteúdo próprio'}</div>
+    <div class="mut">${fmtN(v.q)} exibições · ${tempo(v.s)}</div></div>${c?`<span class="ico" onclick="window.open('${linkRel(c,mesRel)}','_blank')">${I.link}</span>`:''}</div>
+    <div class="mut" style="margin-top:6px">${Object.entries(v.t).map(([t,q])=>esc(tela(t)?.nome||'Tela removida')+': '+fmtN(q)).join(' · ')}</div></div>`}).join('')||'<div class="empty">Ainda sem exibições neste período.<br>As telas enviam a contagem a cada poucos minutos.</div>'}
+  ${Object.keys(porTela).length?`<h2>Por tela</h2>${Object.entries(porTela).sort((a,b)=>b[1]-a[1]).map(([t,q])=>`<div class="card row"><div class="grow t">${esc(tela(t)?.nome||'Tela removida')}</div><b>${fmtN(q)}</b></div>`).join('')}`:''}`}
+
+carregar();
+setInterval(()=>{if(D&&aba==='telas'&&!$('#sheet').classList.contains('on'))carregar()},30000);
+</script>
+</body>
+</html>

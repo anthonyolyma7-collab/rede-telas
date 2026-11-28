@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- moldura da TV -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M30,36h48a4,4 0,0 1,4 4v28a4,4 0,0 1,-4 4H30a4,4 0,0 1,-4 -4V40a4,4 0,0 1,4 -4z" />
+    <!-- tela -->
+    <path android:fillColor="#E8361F"
+        android:pathData="M32,42h44v24H32z" />
+    <!-- botão play -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M50,47.5l9,6.5l-9,6.5z" />
+    <!-- pé -->
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M46,74h16v3H46z" />
+</vector>

@@ -1,0 +1,14 @@
+name = "central-telas"
+main = "src/index.js"
+compatibility_date = "2024-09-23"
+
+rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "central-telas"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[kv_namespaces]]
+binding = "MIDIA"
+id = "00000000000000000000000000000000"

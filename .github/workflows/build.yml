@@ -1,0 +1,58 @@
+name: Publicar central e gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  central:
+    runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.pub.outputs.url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Publicar a central na Cloudflare
+        id: pub
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "Sem a chave da Cloudflare ainda: pulando a publicação da central."; exit 0; fi
+          cd nuvem && npm ci --no-audit --no-fund && ./preparar.sh
+
+  apk:
+    needs: central
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - name: Endereço da central e página da tela
+        run: |
+          if [ -n "${{ needs.central.outputs.url }}" ]; then echo "${{ needs.central.outputs.url }}" > central.txt; fi
+          echo "Central: $(cat central.txt)"
+          cp nuvem/public/tv.html app/src/main/assets/tv.html
+      - name: Compilar
+        run: gradle :app:assembleRelease --no-daemon
+      - name: Renomear
+        run: cp app/build/outputs/apk/release/app-release.apk Telas-v0.1.${{ github.run_number }}.apk
+      - name: Publicar para baixar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Telas v0.1.${{ github.run_number }}
+          body: Instale este APK na TV Box. Central configurada.
+          make_latest: true
+          files: Telas-v0.1.${{ github.run_number }}.apk
