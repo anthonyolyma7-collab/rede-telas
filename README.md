@@ -7,4 +7,4 @@ Sistema para uma rede de telas com anúncios:
 
 TVs sem TV Box podem abrir o link da tela no navegador da própria TV.
 
-Publicação: com o segredo `CLOUDFLARE_API_TOKEN` no repositório, cada envio publica a central e gera o APK já apontando para ela.
+Publicação: a Cloudflare publica a central (pasta nuvem) a cada envio, e o GitHub gera o APK já apontando para https://central-telas.anthonyolyma7.workers.dev.
