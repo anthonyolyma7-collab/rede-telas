@@ -283,7 +283,7 @@ function abaTelas(m){
   ${D.telas.map(t=>`<div class="card" data-id="${t.id}"><div class="row"><span class="dot" style="background:${t.online?'var(--ok)':'var(--bad)'}"></span>
     <div class="grow"><div class="t">${esc(t.nome)}</div><div class="mut">${t.local?esc(t.local)+' · ':''}${t.online?'No ar':'Fora do ar · visto '+quando(t.visto)}</div></div>
     <span class="ico" data-lk title="Link para navegador da TV">${I.link}</span><span class="ico" data-ed>${I.edit}</span></div>
-    <div class="mut" style="margin-top:6px">${D.pecas.filter(p=>noAr(p)&&passaEm(p,t.id)).length} peças no ar${t.aparelho?' · '+esc(t.aparelho):''}${t.versao_app?' · app '+esc(t.versao_app):''}</div></div>`).join('')||'<div class="empty">Nenhuma tela ainda.<br>Ligue a TV Box com o app instalado: vai aparecer um código de 6 números. Toque em <b>+ Adicionar tela</b> e digite esse código.</div>'}`;
+    <div class="mut" style="margin-top:6px">${D.pecas.filter(p=>noAr(p)&&passaEm(p,t.id)).length} peças no ar${t.aparelho?' · '+esc(t.aparelho):''}${t.versao_app?' · app '+esc(t.versao_app):''}</div></div>`).join('')||'<div class="empty">Nenhuma tela ainda.<br>Na TV Box, abra o app. Na LG ou outra TV com navegador, digite <b>'+esc(location.host)+'/tv</b> no navegador dela. Vai aparecer um código de 6 números: toque em <b>+ Adicionar tela</b> e digite esse código.</div>'}`;
   $('#ntela').onclick=()=>novaTela('');
   m.onclick=e=>{const c=e.target.closest('[data-cad]');if(c)return novaTela(c.dataset.cad);
     const card=e.target.closest('[data-id]');if(!card)return;const t=tela(card.dataset.id);
@@ -291,8 +291,8 @@ function abaTelas(m){
     editarTela(t)}}
 function novaTela(cod){
   abrir(`<h3>Adicionar tela</h3>
-  <label class="f">Código que aparece na TV Box</label><input type="tel" id="tcod" inputmode="numeric" maxlength="6" value="${esc(cod)}" placeholder="6 números" style="font-size:22px;letter-spacing:.2em;text-align:center">
-  <div class="mut" style="margin-top:4px">Sem TV Box? Deixe vazio: depois você recebe um link para abrir no navegador da própria TV.</div>
+  <label class="f">Código de 6 números que aparece na TV</label><input type="tel" id="tcod" inputmode="numeric" maxlength="6" value="${esc(cod)}" placeholder="6 números" style="font-size:22px;letter-spacing:.2em;text-align:center">
+  <div class="mut" style="margin-top:4px"><b>TV Box:</b> abra o app e o código aparece.<br><b>LG, Samsung e outras:</b> no navegador da TV, digite <b style="color:var(--tx)">${esc(location.host)}/tv</b> e o código aparece.</div>
   <label class="f">Nome da tela</label><input type="text" id="tnome" placeholder="Ex.: Padaria Central — balcão">
   <label class="f">Endereço ou bairro (opcional)</label><input type="text" id="tloc" placeholder="Ex.: Centro">
   <div style="height:16px"></div><button class="btn full" id="tsal">Adicionar</button><button class="btn sec full" style="margin-top:8px" id="tcan">Cancelar</button>`);

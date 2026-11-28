@@ -38,6 +38,31 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;font-
   /* k= chave da tela quando abre direto da internet (navegador da TV); sem k, é a TV Box servindo do próprio aparelho */
   var mk=/[?&]k=([^&]+)/.exec(location.search),K=mk?decodeURIComponent(mk[1]):'';
   function A(u){return K?u+(u.indexOf('?')<0?'?':'&')+'k='+encodeURIComponent(K):u}
+  /* TV com navegador (LG, Samsung...): na primeira vez mostra um código para cadastrar no painel; depois lembra sozinha */
+  var NUVEM=location.port!=='8770';
+  if(NUVEM&&!K){
+    var salvo=null;try{salvo=localStorage.getItem('rt-k')}catch(e){}
+    if(salvo){location.replace('/tv?k='+encodeURIComponent(salvo));return}
+    var cod=null;try{cod=localStorage.getItem('rt-cod')}catch(e){}
+    if(!cod){cod=String(100000+Math.floor(Math.random()*900000));try{localStorage.setItem('rt-cod',cod)}catch(e){}}
+    root.innerHTML='<div class="empty" style="font-size:3vw;line-height:1.5"><div style="font-size:3.2vw;margin-bottom:1vw">Cadastre esta TV no painel</div>'+
+      '<div style="font-size:12vw;font-weight:800;letter-spacing:1.5vw;color:#ffb627;font-family:monospace">'+cod+'</div>'+
+      '<div style="font-size:2.2vw;color:#a8aecb">No painel, abra <b>Telas</b>, toque em <b>+ Adicionar tela</b> e digite este código.</div></div>';
+    var avisado=0;
+    var espera=function(){
+      var agora=Date.now(),p=Promise.resolve();
+      if(agora-avisado>120000)p=fetch('/api/parear',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({codigo:cod,aparelho:'Navegador da TV'})}).then(function(){avisado=agora});
+      p.then(function(){return fetch('/api/parear?codigo='+cod,{cache:'no-store'})}).then(function(r){return r.json()}).then(function(j){
+        if(j.token){try{localStorage.setItem('rt-k',j.token);localStorage.removeItem('rt-cod')}catch(e){}location.replace('/tv?k='+encodeURIComponent(j.token))}
+      }).catch(function(){});
+    };
+    espera();setInterval(espera,6000);return;
+  }
+  if(NUVEM&&K){
+    try{localStorage.setItem('rt-k',K)}catch(e){}
+    /* tela removida no painel: volta a mostrar um código */
+    setInterval(function(){fetch(A('/api/version'),{cache:'no-store'}).then(function(r){if(r.status===404){try{localStorage.removeItem('rt-k')}catch(e){}location.replace('/tv')}}).catch(function(){})},60000);
+  }
   try{telaId=localStorage.getItem('mtv-tela')}catch(e){}
 
   var AJ_MAX=0.45; /* até 45% de corte, "Ajustar" preenche a tela toda */
