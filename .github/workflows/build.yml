@@ -43,7 +43,7 @@ jobs:
         run: |
           if [ -n "${{ needs.central.outputs.url }}" ]; then echo "${{ needs.central.outputs.url }}" > central.txt; fi
           echo "Central: $(cat central.txt)"
-          cp nuvem/public/tv.html app/src/main/assets/tv.html
+          mkdir -p app/src/main/assets && cp nuvem/public/tv.html app/src/main/assets/tv.html
       - name: Compilar
         run: gradle :app:assembleRelease --no-daemon
       - name: Renomear
