@@ -1,5 +1,6 @@
 name = "central-telas"
 main = "src/index.js"
+account_id = "421a811025a363ad466131e4bba9ce85"
 compatibility_date = "2024-09-23"
 
 rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }]
@@ -7,8 +8,8 @@ rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }]
 [[d1_databases]]
 binding = "DB"
 database_name = "central-telas"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "79f6fb12-1aec-4b7e-a9c3-11d8f751cd86"
 
 [[kv_namespaces]]
 binding = "MIDIA"
-id = "00000000000000000000000000000000"
+id = "e23fbd79230a44bf93350c6376a9886e"
