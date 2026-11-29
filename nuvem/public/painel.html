@@ -279,12 +279,14 @@ function abaTelas(m){
   m.innerHTML=`
   <div class="stats"><div><b style="color:var(--ok)">${on}</b><span>no ar</span></div><div><b style="color:${D.telas.length-on?'var(--bad)':'inherit'}">${D.telas.length-on}</b><span>fora do ar</span></div><div><b>${D.telas.length}</b><span>telas</span></div></div>
   ${D.pendentes.map(p=>`<div class="card row" style="border-color:var(--warn)"><div class="grow"><div class="t">TV esperando cadastro</div><div class="mut">Código <b style="color:var(--tx);letter-spacing:.1em">${esc(p.codigo)}</b>${p.aparelho?' · '+esc(p.aparelho):''}</div></div><button class="btn sm" data-cad="${esc(p.codigo)}">Cadastrar</button></div>`).join('')}
-  <button class="btn full" id="ntela">+ Adicionar tela</button><div style="height:10px"></div>
+  ${window.TelasApp?'<button class="btn full" id="wtela" style="background:#ffb627;color:#1b1400">📡 Conectar TV pelo Wi-Fi</button><div style="height:8px"></div><button class="btn sec full" id="ntela">+ Adicionar tela com código</button>':'<button class="btn full" id="ntela">+ Adicionar tela</button>'}<div style="height:10px"></div>
   ${D.telas.map(t=>`<div class="card" data-id="${t.id}"><div class="row"><span class="dot" style="background:${t.online?'var(--ok)':'var(--bad)'}"></span>
     <div class="grow"><div class="t">${esc(t.nome)}</div><div class="mut">${t.local?esc(t.local)+' · ':''}${t.online?'No ar':'Fora do ar · visto '+quando(t.visto)}</div></div>
     <span class="ico" data-lk title="Link para navegador da TV">${I.link}</span><span class="ico" data-ed>${I.edit}</span></div>
-    <div class="mut" style="margin-top:6px">${D.pecas.filter(p=>noAr(p)&&passaEm(p,t.id)).length} peças no ar${t.aparelho?' · '+esc(t.aparelho):''}${t.versao_app?' · app '+esc(t.versao_app):''}</div></div>`).join('')||'<div class="empty">Nenhuma tela ainda.<br>Na TV Box, abra o app. Na LG ou outra TV com navegador, digite <b>'+esc(location.host)+'/tv</b> no navegador dela. Vai aparecer um código de 6 números: toque em <b>+ Adicionar tela</b> e digite esse código.</div>'}`;
+    <div class="mut" style="margin-top:6px">${D.pecas.filter(p=>noAr(p)&&passaEm(p,t.id)).length} peças no ar${t.aparelho?' · '+esc(t.aparelho):''}${t.versao_app?' · app '+esc(t.versao_app):''}</div></div>`).join('')||'<div class="empty">Nenhuma tela ainda.<br>Na TV Box, abra o app. Na LG ou outra TV com navegador, digite <b>'+esc(location.host)+'/tv</b> no navegador dela. Vai aparecer um código de 6 números: toque em <b>+ Adicionar tela</b> e digite esse código.</div>'}
+  ${window.TelasApp?'<p class="mut" style="text-align:center;margin-top:20px">Este aparelho é uma TV Box? <a href="#" onclick="if(confirm(\'Usar este aparelho como tela?\'))TelasApp.usarComoTela();return false">Usar como tela</a></p>':''}`;
   $('#ntela').onclick=()=>novaTela('');
+  $('#wtela')&&($('#wtela').onclick=conectarWifi);
   m.onclick=e=>{const c=e.target.closest('[data-cad]');if(c)return novaTela(c.dataset.cad);
     const card=e.target.closest('[data-id]');if(!card)return;const t=tela(card.dataset.id);
     if(e.target.closest('[data-lk]'))return linkTela(t);
@@ -397,6 +399,39 @@ async function abaRel(m){
     <div class="mut">${fmtN(v.q)} exibições · ${tempo(v.s)}</div></div>${c?`<span class="ico" onclick="window.open('${linkRel(c,mesRel)}','_blank')">${I.link}</span>`:''}</div>
     <div class="mut" style="margin-top:6px">${Object.entries(v.t).map(([t,q])=>esc(tela(t)?.nome||'Tela removida')+': '+fmtN(q)).join(' · ')}</div></div>`}).join('')||'<div class="empty">Ainda sem exibições neste período.<br>As telas enviam a contagem a cada poucos minutos.</div>'}
   ${Object.keys(porTela).length?`<h2>Por tela</h2>${Object.entries(porTela).sort((a,b)=>b[1]-a[1]).map(([t,q])=>`<div class="card row"><div class="grow t">${esc(tela(t)?.nome||'Tela removida')}</div><b>${fmtN(q)}</b></div>`).join('')}`:''}`}
+
+/* ---------- app do celular: acha a TV LG no Wi-Fi e abre a tela nela ---------- */
+function lgs(){try{return JSON.parse(localStorage.getItem('lg-telas')||'{}')}catch(e){return{}}}
+function conectarWifi(){
+  abrir(`<h3>Conectar TV pelo Wi-Fi</h3><p class="mut">O celular precisa estar no mesmo Wi-Fi da TV, e a TV ligada.</p>
+  <div id="wl"><div class="empty">Procurando TVs LG no Wi-Fi…</div></div>
+  <div class="card mut" style="margin-top:10px"><b style="color:var(--tx)">TV Box:</b> abra o app nela. Ela aparece aqui na aba Telas como "TV esperando cadastro": é só tocar em Cadastrar.</div>
+  <button class="btn sec full" onclick="fechar()">Fechar</button>`);
+  window.tvsAchadas=lista=>{
+    const m=lgs();
+    $('#wl').innerHTML=lista.length?lista.map(t=>{const tid=m[t.ip],ja=tid&&tela(tid);return`<div class="card row"><div class="grow"><div class="t">${esc(t.nome)}</div><div class="mut">${ja?'Já conectada como <b>'+esc(ja.nome)+'</b>':'TV LG · '+esc(t.ip)}</div></div>
+      <button class="btn sm" data-ip="${esc(t.ip)}" data-n="${esc(t.nome)}">${ja?'Abrir na TV':'Conectar'}</button></div>`}).join('')
+      :'<div class="empty">Nenhuma TV LG encontrada.<br>Confira se a TV está ligada e no mesmo Wi-Fi do celular.<br><br><button class="btn sm" onclick="conectarWifi()">Procurar de novo</button></div>';
+    $('#wl').onclick=e=>{const b=e.target.closest('[data-ip]');if(b)conectarLg(b.dataset.ip,b.dataset.n)}};
+  TelasApp.buscarTvs()}
+async function conectarLg(ip,nome){
+  const m=lgs(),tid=m[ip],ja=tid&&tela(tid);
+  let url;
+  try{
+    if(ja)url=location.origin+'/tv?k='+encodeURIComponent(ja.token);
+    else{
+      const cod=String(100000+Math.floor(Math.random()*900000));
+      await fetch('/api/parear',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({codigo:cod,aparelho:nome})});
+      const r=await post('/api/salvar',{tipo:'tela',obj:{codigo:cod,nome:nome||'TV LG',local:''}});
+      m[ip]=r.id;localStorage.setItem('lg-telas',JSON.stringify(m));
+      url=location.origin+'/tv?cod='+cod}
+  }catch(e){return toast(e.message)}
+  $('#wl').innerHTML='<div class="empty">Abrindo na TV…<br><b style="color:var(--warn)">Se aparecer um aviso na TV, aceite com o controle.</b><br>(só na primeira vez)</div>';
+  window.lgAbriu=r=>{
+    if(r.ok){$('#wl').innerHTML='<div class="empty" style="color:var(--ok)">Pronto! A tela abre na TV em alguns segundos.<br><span class="mut">Aperte OK no controle para tela cheia.</span></div>';carregar()}
+    else $('#wl').innerHTML='<div class="empty">'+esc(r.msg)+'<br><br><button class="btn sm" onclick="conectarWifi()">Tentar de novo</button></div>'};
+  TelasApp.abrirNaLg(ip,url)}
+window.voltar=()=>{if($('#sheet').classList.contains('on')){fechar();return true}return false};
 
 carregar();
 setInterval(()=>{if(D&&aba==='telas'&&!$('#sheet').classList.contains('on'))carregar()},30000);

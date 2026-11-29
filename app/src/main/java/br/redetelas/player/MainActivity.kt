@@ -32,6 +32,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!CelularActivity.ehTela(this)) { startActivity(Intent(this, CelularActivity::class.java)); finish(); return }
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON or WindowManager.LayoutParams.FLAG_FULLSCREEN)
         player = Player(applicationContext)
         server = LocalServer(applicationContext, player)
@@ -66,7 +67,7 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) esconderBarras()
+        if (hasFocus && ::player.isInitialized) esconderBarras()
     }
 
     /** para abrir sozinho quando a TV Box liga, o Android pede "sobrepor a outros apps" */
@@ -87,9 +88,10 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (!::player.isInitialized) { super.onBackPressed(); return }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.app_name))
-            .setItems(arrayOf("Continuar mostrando", "Atualizar agora", "Abrir sozinho ao ligar", "Endereço da central", "Desconectar esta tela", "Sair")) { _, w ->
+            .setItems(arrayOf("Continuar mostrando", "Atualizar agora", "Abrir sozinho ao ligar", "Endereço da central", "Desconectar esta tela", "Usar este aparelho como controle (celular)", "Sair")) { _, w ->
                 when (w) {
                     1 -> { player.agora(); Toast.makeText(this, "Buscando a programação…", Toast.LENGTH_SHORT).show() }
                     2 -> talvezPedirAbrirSozinho(true)
@@ -103,13 +105,15 @@ class MainActivity : Activity() {
                         .setMessage("Ela para de passar a programação e mostra um código novo para cadastrar de novo.")
                         .setPositiveButton("Desconectar") { _, _ -> player.desconectar(); web.loadUrl(inicio) }
                         .setNegativeButton("Cancelar", null).show()
-                    5 -> finish()
+                    5 -> { CelularActivity.usarComo(this, "celular"); startActivity(Intent(this, CelularActivity::class.java)); finish() }
+                    6 -> finish()
                 }
             }
             .show()
     }
 
     override fun onDestroy() {
+        if (!::player.isInitialized) { super.onDestroy(); return }
         player.parar(); server.stop()
         wake?.release()
         web.destroy()

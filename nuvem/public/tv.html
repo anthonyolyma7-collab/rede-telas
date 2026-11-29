@@ -41,9 +41,12 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;font-
   /* TV com navegador (LG, Samsung...): na primeira vez mostra um código para cadastrar no painel; depois lembra sozinha */
   var NUVEM=location.port!=='8770';
   if(NUVEM&&!K){
+    /* ?cod= vem do app do celular, que já cadastrou esta TV com esse código */
+    var mc=/[?&]cod=(\d{6})/.exec(location.search),cod=mc?mc[1]:null;
     var salvo=null;try{salvo=localStorage.getItem('rt-k')}catch(e){}
-    if(salvo){location.replace('/tv?k='+encodeURIComponent(salvo));return}
-    var cod=null;try{cod=localStorage.getItem('rt-cod')}catch(e){}
+    if(cod){try{localStorage.removeItem('rt-k');localStorage.setItem('rt-cod',cod)}catch(e){}}
+    else if(salvo){location.replace('/tv?k='+encodeURIComponent(salvo));return}
+    if(!cod){try{cod=localStorage.getItem('rt-cod')}catch(e){}}
     if(!cod){cod=String(100000+Math.floor(Math.random()*900000));try{localStorage.setItem('rt-cod',cod)}catch(e){}}
     root.innerHTML='<div class="empty" style="font-size:3vw;line-height:1.5"><div style="font-size:3.2vw;margin-bottom:1vw">Cadastre esta TV no painel</div>'+
       '<div style="font-size:12vw;font-weight:800;letter-spacing:1.5vw;color:#ffb627;font-family:monospace">'+cod+'</div>'+
