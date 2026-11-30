@@ -78,7 +78,7 @@ class CelularActivity : Activity() {
     private fun js(fn: String, o: Any) = runOnUiThread { web.evaluateJavascript("window.$fn && window.$fn(${o})", null) }
 
     inner class Ponte {
-        @JavascriptInterface fun buscarTvs() { Thread { js("tvsAchadas", lg.scan().toString()) }.start() }
+        @JavascriptInterface fun buscarTvs() { Thread { js("tvsAchadas", Descoberta.buscar(applicationContext, lg).toString()) }.start() }
         @JavascriptInterface fun abrirNaLg(ip: String, url: String) { Thread { js("lgAbriu", lg.open(ip, url).toString()) }.start() }
         @JavascriptInterface fun versao(): String = BuildConfig.VERSION_NAME
         @JavascriptInterface fun usarComoTela() = runOnUiThread {

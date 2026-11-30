@@ -37,6 +37,7 @@ class MainActivity : Activity() {
         player = Player(applicationContext)
         server = LocalServer(applicationContext, player)
         server.start(); player.iniciar()
+        Descoberta.responder(applicationContext, player) // o celular acha esta tela pelo Wi-Fi
         @Suppress("DEPRECATION")
         wake = (getSystemService(POWER_SERVICE) as PowerManager).newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ON_AFTER_RELEASE, "telas:tela").apply { setReferenceCounted(false); acquire() }
 
@@ -114,7 +115,7 @@ class MainActivity : Activity() {
 
     override fun onDestroy() {
         if (!::player.isInitialized) { super.onDestroy(); return }
-        player.parar(); server.stop()
+        player.parar(); server.stop(); Descoberta.parar()
         wake?.release()
         web.destroy()
         super.onDestroy()

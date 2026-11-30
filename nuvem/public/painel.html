@@ -404,16 +404,31 @@ async function abaRel(m){
 function lgs(){try{return JSON.parse(localStorage.getItem('lg-telas')||'{}')}catch(e){return{}}}
 function conectarWifi(){
   abrir(`<h3>Conectar TV pelo Wi-Fi</h3><p class="mut">O celular precisa estar no mesmo Wi-Fi da TV, e a TV ligada.</p>
-  <div id="wl"><div class="empty">Procurando TVs LG no Wi-Fi…</div></div>
-  <div class="card mut" style="margin-top:10px"><b style="color:var(--tx)">TV Box:</b> abra o app nela. Ela aparece aqui na aba Telas como "TV esperando cadastro": é só tocar em Cadastrar.</div>
+  <div id="wl"><div class="empty">Procurando TVs no Wi-Fi…</div></div>
+  <div class="card mut" style="margin-top:10px"><b style="color:var(--tx)">Encontra sozinho:</b> TVs LG, e qualquer TV Box, projetor ou TV Android com o app Telas aberto.<br><b style="color:var(--tx)">Instalar o app numa TV Android:</b> no app <b>Downloader</b> da TV, digite <b style="color:var(--tx)">github.com/anthonyolyma7-collab/rede-telas/releases/latest/download/Telas.apk</b> ou mande o arquivo pelo Send Files.</div>
   <button class="btn sec full" onclick="fechar()">Fechar</button>`);
   window.tvsAchadas=lista=>{
-    const m=lgs();
-    $('#wl').innerHTML=lista.length?lista.map(t=>{const tid=m[t.ip],ja=tid&&tela(tid);return`<div class="card row"><div class="grow"><div class="t">${esc(t.nome)}</div><div class="mut">${ja?'Já conectada como <b>'+esc(ja.nome)+'</b>':'TV LG · '+esc(t.ip)}</div></div>
-      <button class="btn sm" data-ip="${esc(t.ip)}" data-n="${esc(t.nome)}">${ja?'Abrir na TV':'Conectar'}</button></div>`}).join('')
-      :'<div class="empty">Nenhuma TV LG encontrada.<br>Confira se a TV está ligada e no mesmo Wi-Fi do celular.<br><br><button class="btn sm" onclick="conectarWifi()">Procurar de novo</button></div>';
-    $('#wl').onclick=e=>{const b=e.target.closest('[data-ip]');if(b)conectarLg(b.dataset.ip,b.dataset.n)}};
+    const m=lgs(),L=[];
+    lista.forEach((t,i)=>{
+      if(t.tipo==='lg'){const tid=m[t.ip],ja=tid&&tela(tid);
+        L.push(`<div class="card row"><div class="grow"><div class="t">${esc(t.nome)}</div><div class="mut">${ja?'Já conectada como <b>'+esc(ja.nome)+'</b>':'TV LG'}</div></div><button class="btn sm" data-i="${i}">${ja?'Abrir na TV':'Conectar'}</button></div>`)}
+      else if(t.tipo==='app')
+        L.push(`<div class="card row"><div class="grow"><div class="t">${esc(t.nome)}</div><div class="mut">${t.pareada?'Já conectada':'Com o app Telas aberto'}</div></div>${t.pareada?'<span class="tag ok">Conectada</span>':`<button class="btn sm" data-i="${i}">Conectar</button>`}</div>`);
+      else if(t.tipo==='roku')
+        L.push(`<div class="card row"><div class="grow"><div class="t">${esc(t.nome||'Roku')}</div><div class="mut">Roku: ainda não funciona aqui</div></div></div>`);
+      else
+        L.push(`<div class="card"><div class="t">${esc(t.nome)}${t.marca&&!t.nome.toLowerCase().includes(t.marca.toLowerCase())?' <span class="mut">· '+esc(t.marca)+'</span>':''}</div><div class="mut">Sem o app Telas. Se for Android (TV, projetor ou TV Box), instale o app nela e ela aparece aqui para conectar.</div></div>`)});
+    $('#wl').innerHTML=(L.join('')||'<div class="empty">Nenhuma TV encontrada neste Wi-Fi.</div>')+
+      '<div style="text-align:center;margin:6px 0 10px"><button class="btn sm sec" onclick="conectarWifi()">Procurar de novo</button></div>';
+    $('#wl').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const t=lista[+b.dataset.i];
+      if(t.tipo==='lg')conectarLg(t.ip,t.nome);else if(t.tipo==='app')conectarApp(t)}};
   TelasApp.buscarTvs()}
+async function conectarApp(t){
+  try{
+    await fetch('/api/parear',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({codigo:t.codigo,aparelho:t.nome})});
+    await post('/api/salvar',{tipo:'tela',obj:{codigo:t.codigo,nome:t.nome,local:''}});
+    $('#wl').innerHTML='<div class="empty" style="color:var(--ok)">Pronto! Em alguns segundos começa a passar em <b>'+esc(t.nome)+'</b>.<br><span class="mut">Você pode mudar o nome em Telas.</span></div>';carregar()
+  }catch(e){toast(e.message)}}
 async function conectarLg(ip,nome){
   const m=lgs(),tid=m[ip],ja=tid&&tela(tid);
   let url;

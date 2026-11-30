@@ -48,6 +48,8 @@ class LgRemote(private val ctx: Context) {
             .build()
     }
 
+    fun conhece(ip: String) = prefs.contains("key_$ip")
+
     fun scan(): JSONArray {
         val found = LinkedHashMap<String, String>()
         val wifi = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager

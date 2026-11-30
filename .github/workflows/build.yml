@@ -47,7 +47,7 @@ jobs:
       - name: Compilar
         run: gradle :app:assembleRelease --no-daemon
       - name: Renomear
-        run: cp app/build/outputs/apk/release/app-release.apk Telas-v0.1.${{ github.run_number }}.apk
+        run: cp app/build/outputs/apk/release/app-release.apk Telas-v0.1.${{ github.run_number }}.apk && cp app/build/outputs/apk/release/app-release.apk Telas.apk
       - name: Publicar para baixar
         uses: softprops/action-gh-release@v2
         with:
@@ -55,4 +55,6 @@ jobs:
           name: Telas v0.1.${{ github.run_number }}
           body: Instale este APK na TV Box. Central configurada.
           make_latest: true
-          files: Telas-v0.1.${{ github.run_number }}.apk
+          files: |
+            Telas-v0.1.${{ github.run_number }}.apk
+            Telas.apk
