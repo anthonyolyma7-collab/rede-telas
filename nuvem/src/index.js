@@ -1,6 +1,7 @@
 // Central da rede de telas — Cloudflare Worker (plano grátis): D1 (dados) + KV (fotos e vídeos)
 import PAINEL from '../public/painel.html';
 import TV from '../public/tv.html';
+import MENUNATV from '../public/menunatv.apk';
 import { SCHEMA, SCHEMA_V } from './schema.js';
 
 const FUSO = -3; // horário de Brasília
@@ -71,6 +72,8 @@ async function rota(req, env) {
   if (p === '/' ) return Response.redirect(url.origin + '/painel', 302);
   if (p === '/painel') return html(PAINEL);
   if (p === '/tv') return html(TV);
+  // app Menu na TV para instalar em TV Box / TV Android / projetor (link curto para digitar na TV)
+  if (p === '/m' || p === '/menunatv.apk') return new Response(MENUNATV, { headers: { 'content-type': 'application/vnd.android.package-archive', 'content-disposition': 'attachment; filename="MenuNaTV.apk"', 'cache-control': 'no-store' } });
   if (p === '/icone.svg') return new Response(ICONE, { headers: { 'content-type': 'image/svg+xml', 'cache-control': 'max-age=86400' } });
   if (p === '/manifest.json') return json({ name: await cfg(env, 'nome_rede', 'Rede de Telas'), short_name: 'Telas', start_url: '/painel', display: 'standalone', background_color: '#0e1220', theme_color: '#0e1220', icons: [{ src: '/icone.svg', sizes: 'any', type: 'image/svg+xml' }] });
   if (p.startsWith('/r/')) return relatorioPublico(env, p.slice(3), url.searchParams.get('mes'));

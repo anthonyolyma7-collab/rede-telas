@@ -3,7 +3,7 @@ main = "src/index.js"
 account_id = "421a811025a363ad466131e4bba9ce85"
 compatibility_date = "2024-09-23"
 
-rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }]
+rules = [{ type = "Text", globs = ["**/*.html"], fallthrough = true }, { type = "Data", globs = ["**/*.apk"], fallthrough = true }]
 
 [[d1_databases]]
 binding = "DB"
